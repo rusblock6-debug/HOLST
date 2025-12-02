@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holst Viewer - Machine Vision</title>
+    <link rel="stylesheet" href="styles.css">
+    <script async src="https://docs.opencv.org/4.5.0/opencv.js" onload="onOpenCvReady()"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Holst Viewer</h1>
+            <div class="controls">
+                <input type="file" id="fileInput" accept=".svg" class="file-input">
+                <button id="uploadBtn" class="btn">Загрузить SVG</button>
+                <button id="detectBtn" class="btn" disabled>Распознать блоки</button>
+                <div class="zoom-controls">
+                    <button id="zoomInBtn" class="btn">+</button>
+                    <span id="zoomLevel">100%</span>
+                    <button id="zoomOutBtn" class="btn">-</button>
+                    <button id="resetBtn" class="btn">Сброс</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="canvas-container">
+                <div id="svgContainer" class="svg-container">
+                    <svg id="svgViewer" width="100%" height="100%" viewBox="0 0 11650 6360">
+                        <!-- SVG будет загружаться сюда -->
+                    </svg>
+                    <canvas id="detectionCanvas" class="detection-canvas"></canvas>
+                </div>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Загрузка...</p>
+                </div>
+            </div>
+
+            <!-- Sidebar for block details -->
+            <aside class="sidebar" id="blockDetailsPanel">
+                <div class="panel-header">
+                    <h3>Детали блока</h3>
+                    <button id="closePanelBtn" class="btn-icon" title="Закрыть панель">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="panel-content">
+                    <div id="blockDetails" class="block-details">
+                        <div class="block-preview">
+                            <div id="blockPreview" class="preview-canvas"></div>
+                        </div>
+                        <div class="block-info-section">
+                            <h4 id="blockTitle">Блок #<span id="blockId">0</span></h4>
+                            <div class="block-meta">
+                                <span>Позиция: </span>
+                                <span id="blockPosition">0, 0</span>
+                            </div>
+                            <div class="block-meta">
+                                <span>Размер: </span>
+                                <span id="blockSize">0 × 0 px</span>
+                            </div>
+                            <div class="block-meta">
+                                <span>Площадь: </span>
+                                <span id="blockArea">0 px²</span>
+                            </div>
+                        </div>
+                        <div class="block-description">
+                            <label for="blockDescription">Описание блока:</label>
+                            <textarea id="blockDescription" class="description-textarea" placeholder="Добавьте описание для этого блока..."></textarea>
+                            <div class="description-actions">
+                                <button id="saveDescriptionBtn" class="btn btn-small">Сохранить</button>
+                                <!-- МОДУЛЬ 3: кнопка вызова нейросети для автогенерации текста блока -->
+                                <button id="generateDescriptionBtn" class="btn btn-small">Сгенерировать</button>
+                                <span id="saveStatus" class="save-status"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main sidebar with info and controls -->
+            <aside class="sidebar" id="mainSidebar">
+                <div class="panel">
+                    <h3>Информация о блоке</h3>
+                    <div id="blockInfo" class="block-info">
+                        <p>Наведите на блок для информации</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Статистика</h3>
+                    <div id="statistics" class="statistics">
+                        <div class="stat">
+                            <span class="label">Всего блоков:</span>
+                            <span id="totalBlocks" class="value">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">Распознано:</span>
+                            <span id="detectedBlocks" class="value">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Настройки распознавания</h3>
+                    <div class="settings">
+                        <div class="setting">
+                            <label for="threshold">Порог:</label>
+                            <input type="range" id="threshold" min="0" max="255" value="127">
+                            <span id="thresholdValue">127</span>
+                        </div>
+                        <div class="setting">
+                            <label for="minBlockSize">Мин. размер блока:</label>
+                            <input type="number" id="minBlockSize" value="50" min="10">
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
